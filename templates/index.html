@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Agent - Journal Entries</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📊 Accounting Agent</h1>
+                <p class="subtitle">Journal Entries & Ledger Management</p>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="chat">💬 AI Chat</button>
+            <button class="tab" data-tab="journals">Journal Entries</button>
+            <button class="tab" data-tab="trial-balance">Trial Balance</button>
+            <button class="tab" data-tab="accounts">Chart of Accounts</button>
+        </nav>
+
+        <!-- Chat Tab -->
+        <div id="chat-tab" class="tab-content active">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2>💬 AI Accounting Assistant</h2>
+                    <p class="chat-subtitle">Describe transactions in plain English - I'll handle the double-entry bookkeeping</p>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>Hello! I'm your AI accounting assistant. I can help you with:</p>
+                            <ul class="chat-commands-list">
+                                <li><strong>Post transactions:</strong> "Paid $500 for office supplies"</li>
+                                <li><strong>Check balances:</strong> "balance 1100" or "balance cash"</li>
+                                <li><strong>View trial balance:</strong> "trial" or "trial balance"</li>
+                                <li><strong>Find accounts:</strong> "find rent expense"</li>
+                            </ul>
+                            <p>What would you like to do today?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Describe your transaction or ask a question..." autocomplete="off">
+                        <button id="chat-send" class="btn btn-primary chat-send-btn">
+                            <span>Send</span>
+                            <span class="send-icon">➤</span>
+                        </button>
+                    </div>
+                    <div class="chat-quick-actions">
+                        <button class="quick-action" data-message="Paid $500 for office supplies">💼 Office Supplies</button>
+                        <button class="quick-action" data-message="Sold goods for $1,200 cash">💰 Cash Sale</button>
+                        <button class="quick-action" data-message="Monthly rent payment $2,500">🏠 Rent Payment</button>
+                        <button class="quick-action" data-message="trial">📊 Trial Balance</button>
+                        <button class="quick-action" data-message="balance 1100">💵 Cash Balance</button>
+                        <button class="quick-action" data-message="find revenue">🔍 Find Revenue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journals Tab -->
+        <div id="journals-tab" class="tab-content active">
+            <!-- Filters Panel -->
+            <div class="filters-panel">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Date From</label>
+                        <input type="date" id="filter-date-from" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label>Date To</label>
+                        <input type="date" id="filter-date-to" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label>Account</label>
+                        <select id="filter-account" class="filter-input">
+                            <option value="">All Accounts</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Entry ID</label>
+                        <select id="filter-entry-id" class="filter-input">
+                            <option value="">All Entries</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-group" style="flex: 2;">
+                        <label>Search</label>
+                        <input type="text" id="filter-search" class="filter-input" placeholder="Search in description or account name...">
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button id="clear-filters" class="btn btn-secondary">Clear</button>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button id="refresh-data" class="btn btn-secondary">🔄 Refresh</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Showing:</span>
+                    <span id="stat-showing" class="stat-value">0</span>
+                    <span class="stat-label">of</span>
+                    <span id="stat-total" class="stat-value">0</span>
+                    <span class="stat-label">entries</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Debits:</span>
+                    <span id="stat-debits" class="stat-value currency">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Credits:</span>
+                    <span id="stat-credits" class="stat-value currency">$0.00</span>
+                </div>
+                <div class="stat-item" style="margin-left: auto;">
+                    <button id="download-journals-csv" class="btn btn-secondary">📥 Download CSV</button>
+                </div>
+            </div>
+
+            <!-- Journal Entries Table -->
+            <div class="table-container">
+                <table class="journal-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Entry ID</th>
+                            <th>Description</th>
+                            <th>Account</th>
+                            <th class="text-right">Debit</th>
+                            <th class="text-right">Credit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="journal-tbody">
+                        <tr>
+                            <td colspan="6" class="text-center">Loading journal entries...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button id="prev-page" class="btn btn-sm" disabled>← Previous</button>
+                <span id="page-info" class="page-info">Page 1 of 1</span>
+                <button id="next-page" class="btn btn-sm" disabled>Next →</button>
+            </div>
+        </div>
+
+        <!-- Trial Balance Tab -->
+        <div id="trial-balance-tab" class="tab-content">
+            <div class="panel-header">
+                <h2>Trial Balance Report</h2>
+                <div>
+                    <button id="download-trial-balance-csv" class="btn btn-secondary">📥 Download CSV</button>
+                    <button id="refresh-trial-balance" class="btn btn-secondary">🔄 Refresh</button>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Status:</span>
+                    <span id="tb-status" class="stat-value">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Debits:</span>
+                    <span id="tb-debits" class="stat-value currency">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Credits:</span>
+                    <span id="tb-credits" class="stat-value currency">$0.00</span>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="journal-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Account Name</th>
+                            <th>Debit Total</th>
+                            <th>Credit Total</th>
+                            <th>Balance</th>
+                            <th>Natural Balance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trial-balance-tbody">
+                        <tr>
+                            <td colspan="7" class="text-center">Loading trial balance...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Chart of Accounts Tab -->
+        <div id="accounts-tab" class="tab-content">
+            <div class="panel-header">
+                <h2>Chart of Accounts</h2>
+            </div>
+            <div class="accounts-grid" id="accounts-grid">
+                <div class="loading">Loading accounts...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
